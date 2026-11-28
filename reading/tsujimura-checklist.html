@@ -77,22 +77,22 @@ tr.new td.num { color: var(--done); }
 <script type="application/json" id="state">{"books":[
 {"id":"order-made","title":"オーダーメイド殺人クラブ","kind":"長編","week":0,"done":"11/28","order":2,"reading":false},
 {"id":"tsunagu2","title":"ツナグ 想い人の心得","kind":"連作短編","week":0,"done":"11/10","order":1,"reading":false},
-{"id":"hikari","title":"光待つ場所へ","kind":"短編集","week":1,"done":null,"reading":true,"memo":"『冷たい校舎』『スロウハイツ』の人物が登場"},
-{"id":"fuchinashi","title":"ふちなしのかがみ","kind":"短編集","week":1,"done":null,"reading":false},
-{"id":"taiyo","title":"太陽の坐る場所","kind":"長編","week":2,"done":null,"reading":false},
-{"id":"zero-hachi","title":"ゼロ、ハチ、ゼロ、ナナ。","kind":"長編","week":2,"done":null,"reading":false},
-{"id":"toshoshitsu","title":"図書室で暮らしたい","kind":"エッセイ","week":2,"done":null,"reading":false,"memo":"併読 11/14〜26"},
-{"id":"minasoko","title":"水底フェスタ","kind":"長編","week":3,"done":null,"reading":false},
-{"id":"kinou","title":"きのうの影踏み","kind":"短編集","week":3,"done":null,"reading":false},
-{"id":"haken","title":"ハケンアニメ！","kind":"長編","week":4,"done":null,"reading":false},
-{"id":"legend","title":"レジェンドアニメ！","kind":"短編集","week":4,"done":null,"reading":false,"memo":"『ハケンアニメ！』のあとに"},
-{"id":"kazoku","title":"家族シアター","kind":"短編集","week":5,"done":null,"reading":false},
-{"id":"doraemon","title":"小説 映画ドラえもん のび太の月面探査記","kind":"長編","week":5,"done":null,"reading":false},
-{"id":"neokaru","title":"ネオカル日和","kind":"エッセイ","week":4,"done":null,"reading":false,"memo":"併読 11/27〜12/10"},
+{"id":"hikari","title":"光待つ場所へ","kind":"短編集","week":3,"done":null,"reading":true,"memo":"『冷たい校舎』『スロウハイツ』の人物が登場"},
+{"id":"fuchinashi","title":"ふちなしのかがみ","kind":"短編集","week":3,"done":null,"reading":false},
+{"id":"toshoshitsu","title":"図書室で暮らしたい","kind":"エッセイ","week":3,"done":null,"reading":false,"memo":"併読 〜12/3"},
+{"id":"kinou","title":"きのうの影踏み","kind":"短編集","week":4,"done":null,"reading":false},
+{"id":"kazoku","title":"家族シアター","kind":"短編集","week":4,"done":null,"reading":false},
+{"id":"taiyo","title":"太陽の坐る場所","kind":"長編","week":4,"done":null,"reading":false},
+{"id":"neokaru","title":"ネオカル日和","kind":"エッセイ","week":4,"done":null,"reading":false,"memo":"併読 12/4〜10"},
+{"id":"haken","title":"ハケンアニメ！","kind":"長編","week":5,"done":null,"reading":false},
+{"id":"legend","title":"レジェンドアニメ！","kind":"短編集","week":5,"done":null,"reading":false,"memo":"『ハケンアニメ！』のあとに"},
+{"id":"zero-hachi","title":"ゼロ、ハチ、ゼロ、ナナ。","kind":"長編","week":5,"done":null,"reading":false},
+{"id":"minasoko","title":"水底フェスタ","kind":"長編","week":6,"done":null,"reading":false},
+{"id":"doraemon","title":"小説 映画ドラえもん のび太の月面探査記","kind":"長編","week":6,"done":null,"reading":false},
 {"id":"kaikan1","title":"東京會舘とわたし 上","kind":"連作短編","week":6,"done":null,"reading":false},
-{"id":"kaikan2","title":"東京會舘とわたし 下","kind":"連作短編","week":6,"done":null,"reading":false},
-{"id":"kohaku","title":"琥珀の夏","kind":"長編","week":7,"done":null,"reading":false},
-{"id":"anatano","title":"あなたの言葉を","kind":"エッセイ","week":6,"done":null,"reading":false,"memo":"併読 12/11〜24"}
+{"id":"anatano","title":"あなたの言葉を","kind":"エッセイ","week":6,"done":null,"reading":false,"memo":"併読 12/11〜24"},
+{"id":"kaikan2","title":"東京會舘とわたし 下","kind":"連作短編","week":7,"done":null,"reading":false},
+{"id":"kohaku","title":"琥珀の夏","kind":"長編","week":7,"done":null,"reading":false}
 ],"others":[
 {"id":"o1","title":"春までのセンセイ","author":"早見和真","done":"11/14"},
 {"id":"o2","title":"ハウスメイド3","author":"フリーダ・マクファデン","done":"11/25"}
@@ -138,7 +138,7 @@ tr.new td.num { color: var(--done); }
     var html = '<header><span class="eyebrow">2026年内に完全制覇</span><h1>辻村深月 完全制覇</h1>' +
       '<div class="stats"><span class="count">' + (READ.length + done) + '<small> / ' + (READ.length + books.length) + ' 作</small></span>' + pill + '</div>' +
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + (READ.length + books.length) + '" aria-valuenow="' + (READ.length + done) + '"><i style="width:' + ((READ.length + done) / (READ.length + books.length) * 100).toFixed(1) + '%"></i></div>' +
-      '<p class="note">残り ' + (books.length - done) + ' 冊。小説は週2冊、エッセイは小説と並行して約2週間で1冊。</p>' +
+      '<p class="note">残り ' + (books.length - done) + ' 冊。年末まで2日に1冊のペース。短編集を先に、併読はエッセイだけ。</p>' +
       '<p class="status" id="status">' + esc(statusText || "") + '</p></header>';
     var others = state.others || [];
     html += '<section class="week" id="side"><div class="week-head"><h2>併読中の本</h2><span>完全制覇の数には入れない</span></div><ul>' +
@@ -151,6 +151,7 @@ tr.new td.num { color: var(--done); }
       '</ul><form class="add" id="add-form"><input id="add-title" placeholder="本のタイトル" required maxlength="80" aria-label="本のタイトル"><input id="add-author" placeholder="著者（なくてもOK）" maxlength="40" aria-label="著者"><button class="tag add-btn" type="submit">追加</button></form></section>';
     for (var w = 0; w < WEEKS; w++) {
       var wb = books.filter(function (b) { return b.week === w; });
+      if (!wb.length) continue;
       var wd = wb.filter(function (b) { return b.done; }).length;
       html += '<section class="week' + (w === cw ? " now" : "") + '"><div class="week-head"><h2>' + (w + 1) + '週目</h2><span>' + md(weekStart(w)) + '〜' + md(weekEnd(w)) + '・' + wd + '/' + wb.length + '</span></div><ul>' +
         wb.map(function (b) { return bookRow(b); }).join("") + '</ul></section>';
