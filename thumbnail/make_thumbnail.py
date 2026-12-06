@@ -10,6 +10,7 @@ config.json の例:
      "crops": {"2": [0.12, 0.27, 0.853, 1.0]}}
     crops は写真ごとの切り抜き範囲（元画像に対する割合: 左, 上, 右, 下）。指定なしは中央基準
     0〜1 の外を指定すると写真を縮めて入れ、はみ出した部分は写真の上端の色で埋める
+    "fill": {"4": "blur"} とすると、はみ出した部分を写真のぼかしで埋める
 出力: フォルダ内の thumbnail.png（1280x720）。作り直すたびに上書きする
 """
 import json
@@ -41,13 +42,17 @@ def cover(img: Image.Image, w: int, h: int) -> Image.Image:
     return img.crop((l, t, l + w, t + h))
 
 
-def crop_with_fill(img: Image.Image, box) -> Image.Image:
-    """割合で切り抜く。範囲が写真の外にはみ出した部分は、写真の上端の色（店内なら白い天井色）で埋める"""
+def crop_with_fill(img: Image.Image, box, fill: str = "color") -> Image.Image:
+    """割合で切り抜く。範囲が写真の外にはみ出した部分は、写真の上端の色（店内なら白い天井色）で埋める
+    fill="blur" のときは、写真を引き伸ばしてぼかしたもので埋める（引きで全体を見せたいとき用）"""
     l, t, r, b = (round(v * n) for v, n in zip(box, (img.width, img.height) * 2))
     if l >= 0 and t >= 0 and r <= img.width and b <= img.height:
         return img.crop((l, t, r, b))
-    top = img.crop((0, 0, img.width, max(1, img.height // 50))).resize((1, 1), Image.BOX)
-    bg = Image.new("RGB", (r - l, b - t), top.getpixel((0, 0)))
+    if fill == "blur":
+        bg = cover(img, r - l, b - t).filter(ImageFilter.GaussianBlur(40))
+    else:
+        top = img.crop((0, 0, img.width, max(1, img.height // 50))).resize((1, 1), Image.BOX)
+        bg = Image.new("RGB", (r - l, b - t), top.getpixel((0, 0)))
     bg.paste(img, (-l, -t))
     return bg
 
@@ -63,6 +68,7 @@ def build(folder: Path) -> Path:
     config = json.loads((folder / "config.json").read_text(encoding="utf-8"))
     title = config["title"]
     crops = {int(k): v for k, v in config.get("crops", {}).items()}
+    fills = {int(k): v for k, v in config.get("fill", {}).items()}
 
     canvas = Image.new("RGB", (W, H))
     cw, ch = W // 2, H // 2
@@ -71,7 +77,7 @@ def build(folder: Path) -> Path:
         if p:
             img = Image.open(p).convert("RGB")
             if i in crops:
-                img = crop_with_fill(img, crops[i])
+                img = crop_with_fill(img, crops[i], fills.get(i, "color"))
             tile = cover(img, cw, ch)
         else:
             tile = placeholder(i, cw, ch)
