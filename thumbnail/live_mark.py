@@ -7,6 +7,7 @@
     photo.jpg（png/webp も可）: 元の写真
     config.json : {"brightness": 185}   # 仕上がりの平均の明るさ（0〜255）。省略すると明るさはそのまま
                   {"reference": "reference.jpg"}  # 見本写真と同じ明るさ・色味にする（brightness より優先）
+                  {"caption": "12日（土）20時から"}  # LIVE マークの右に入れる文字（省略可）
 出力: フォルダ内の thumbnail.png（作り直すたびに上書きする）
 """
 import json
@@ -17,6 +18,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 RED = (228, 52, 39)
+JP_FONT = Path(__file__).resolve().parent / "fonts" / "NotoSerifJP-Black.ttf"
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SS = 4  # なめらかに描くための拡大倍率
 
@@ -70,6 +72,23 @@ def draw_live_mark(img: Image.Image) -> Image.Image:
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 
+def draw_caption(img: Image.Image, text: str) -> Image.Image:
+    """LIVE マークの右に、半透明の黒い角丸の帯＋白い明朝体で文字を入れる"""
+    s = img.width / 1080
+    k = s * SS
+    layer = Image.new("RGBA", (img.width * SS, img.height * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    font = ImageFont.truetype(str(JP_FONT), round(40 * k))
+    l, t, r, b = d.textbbox((0, 0), text, font=font)
+    pad_x, pad_y = 18 * k, 13 * k
+    x0, cy = 232 * k, 107 * k
+    box = (x0, cy - (b - t) / 2 - pad_y, x0 + (r - l) + pad_x * 2, cy + (b - t) / 2 + pad_y)
+    d.rounded_rectangle(box, radius=12 * k, fill=(0, 0, 0, 165))
+    d.text((x0 + pad_x - l, cy - (t + b) / 2), text, font=font, fill="white")
+    layer = layer.resize(img.size, Image.LANCZOS)
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
 def build(folder: Path) -> Path:
     config = json.loads((folder / "config.json").read_text(encoding="utf-8"))
     photo = next(p for p in sorted(folder.glob("photo.*")) if p.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
@@ -79,7 +98,10 @@ def build(folder: Path) -> Path:
     elif "brightness" in config:
         img = match_brightness(img, config["brightness"])
     out = folder / "thumbnail.png"
-    draw_live_mark(img).save(out, optimize=True)
+    img = draw_live_mark(img)
+    if config.get("caption"):
+        img = draw_caption(img, config["caption"])
+    img.save(out, optimize=True)
     return out
 
 

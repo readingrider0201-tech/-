@@ -39,7 +39,8 @@ vlog のサムネイルを頼まれたら、毎回この方法で作る。
 - `thumbnail/<フォルダ名>/` に `photo.jpg`、見本写真 `reference.jpg`（前回のライブ配信サムネの写真部分）、`config.json`（`{"reference": "reference.jpg"}`）を置く
 - 実行: `python3 thumbnail/live_mark.py thumbnail/<フォルダ名>` → `thumbnail.png`（上書き）
 - 見本: `thumbnail/live-2026-10/`
-- 服の色などが見本と大きく違うと `reference` では明るくなりすぎる。そのときは `{"brightness": 155}` のように明るさだけ指定し、背景の壁が前回のサムネと同じ明るさになる値を選ぶ（例: `thumbnail/live-2026-12/`）
+- 服の色などが見本と大きく違うと `reference` では明るくなりすぎる。そのときは `{"brightness": 155}` のように明るさだけ指定し、背景の壁が前回のサムネと同じ明るさになる値を選ぶ
+- 日時などを入れるときは `config.json` に `"caption": "12日（土）20時から"` を足す → LIVE マークの右に半透明の黒い帯＋白い明朝体で入る（見本: `thumbnail/live-2026-12/`）
 
 ## OBS の配信開始前・終了後の画面
 - 背景写真をぼかして暗くし、真ん中に半透明の黒い帯＋白い明朝体（大きいタイトル＋小さい一言）。1920×1080
