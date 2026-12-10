@@ -39,3 +39,8 @@ vlog のサムネイルを頼まれたら、毎回この方法で作る。
 - `thumbnail/<フォルダ名>/` に `photo.jpg`、見本写真 `reference.jpg`（前回のライブ配信サムネの写真部分）、`config.json`（`{"reference": "reference.jpg"}`）を置く
 - 実行: `python3 thumbnail/live_mark.py thumbnail/<フォルダ名>` → `thumbnail.png`（上書き）
 - 見本: `thumbnail/live-2026-10/`
+
+## OBS の配信開始前・終了後の画面
+- 背景写真をぼかして暗くし、真ん中に半透明の黒い帯＋白い明朝体（大きいタイトル＋小さい一言）。1920×1080
+- `thumbnail/obs-screens/` に背景写真 `background.jpg` と `config.json`（`screens` に `start` / `end` ごとの `title` と `sub`）を置く
+- 実行: `python3 thumbnail/obs_screens.py thumbnail/obs-screens` → `start.png` / `end.png`（上書き）

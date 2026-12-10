@@ -1,0 +1,7 @@
+{
+  "background": "background.jpg",
+  "screens": {
+    "start": {"title": "まもなく配信開始", "sub": "読書ライダー ライブ配信"},
+    "end": {"title": "ご視聴ありがとうございました", "sub": "チャンネル登録・高評価 よろしくお願いします"}
+  }
+}
