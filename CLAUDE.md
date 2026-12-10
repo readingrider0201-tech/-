@@ -36,10 +36,10 @@ vlog のサムネイルを頼まれたら、毎回この方法で作る。
 
 ## ライブ配信のサムネイル
 - 写真 1 枚の左上に LIVE マーク（赤い輪＋再生ボタン＋「LIVE」）を入れ、明るさと色味を見本の写真に合わせる
-- `thumbnail/<フォルダ名>/` に `photo.jpg`、見本写真 `reference.jpg`（前回のライブ配信サムネの写真部分）、`config.json`（`{"reference": "reference.jpg"}`）を置く
+- **明るさ・色味の見本は `thumbnail/live-2026-12/look.jpg`**（2026年12月にユーザーが「この明るさ」と決めたサムネの写真部分）。毎回これを `reference.jpg` としてコピーして使う
+- `thumbnail/<フォルダ名>/` に `photo.jpg`、`reference.jpg`（上の見本をコピー）、`config.json`（`{"reference": "reference.jpg"}`）を置く
 - 実行: `python3 thumbnail/live_mark.py thumbnail/<フォルダ名>` → `thumbnail.png`（上書き）
-- 見本: `thumbnail/live-2026-10/`
-- 服の色などが見本と大きく違うと `reference` では明るくなりすぎる。そのときは `{"brightness": 155}` のように明るさだけ指定し、背景の壁が前回のサムネと同じ明るさになる値を選ぶ
+- 見本: `thumbnail/live-2026-12/`（ユーザー確定版。1280×720 で、写真を少し拡大して人物と本を大きく見せている）
 - 日時などを入れるときは `config.json` に `"caption": "12日（土）20時から"` を足す → LIVE マークの右に半透明の黒い帯＋白い明朝体で入る（見本: `thumbnail/live-2026-12/`）
 
 ## OBS の配信開始前・終了後の画面
