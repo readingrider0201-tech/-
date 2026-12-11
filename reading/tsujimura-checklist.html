@@ -97,7 +97,8 @@ tr.new td.num { color: var(--done); }
 {"id":"o1","title":"春までのセンセイ","author":"早見和真","done":"11/14"},
 {"id":"o2","title":"ハウスメイド3","author":"フリーダ・マクファデン","done":"11/25"},
 {"id":"o3","title":"死んだ木村を上演","author":"金子玲介","done":"11/30"},
-{"id":"o4","title":"完璧な同居人","author":"フリーダ・マクファデン","done":"12/11"}
+{"id":"o4","title":"完璧な同居人","author":"フリーダ・マクファデン","done":"12/11"},
+{"id":"o5","title":"残火","author":"","done":null}
 ]}</script>
 <script id="app">
 (function () {
@@ -140,7 +141,7 @@ tr.new td.num { color: var(--done); }
     var html = '<header><span class="eyebrow">2026年内に小説を完全制覇</span><h1>辻村深月 完全制覇</h1>' +
       '<div class="stats"><span class="count">' + (READ.length + done) + '<small> / ' + (READ.length + books.length) + ' 作</small></span>' + pill + '</div>' +
       '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + (READ.length + books.length) + '" aria-valuenow="' + (READ.length + done) + '"><i style="width:' + ((READ.length + done) / (READ.length + books.length) * 100).toFixed(1) + '%"></i></div>' +
-      '<p class="note">残り ' + (books.length - done) + ' 冊。年内は小説だけ、1週に4冊のペース。併読は1冊まで。エッセイは1月に。</p>' +
+      '<p class="note">残り ' + (books.length - done) + ' 冊。年内は小説だけ、1週に4冊のペース。併読は『残火』で今年ラスト。エッセイは1月に。</p>' +
       '<p class="status" id="status">' + esc(statusText || "") + '</p></header>';
     var others = state.others || [];
     html += '<section class="week" id="side"><div class="week-head"><h2>併読中の本</h2><span>完全制覇の数には入れない</span></div><ul>' +
