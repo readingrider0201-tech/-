@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  OBS 用の時計＋文字（左上）。背景は透明。
+  OBS: ソース「＋」→「ブラウザ」→「ローカルファイル」にチェック → このファイルを選ぶ。幅 1920 / 高さ 1080
+  文字を変えるとき: 下の TEXT を書き換える（空にすると時計だけ）
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; background: transparent; overflow: hidden; }
+  .box {
+    position: absolute; top: 32px; left: 32px;
+    display: inline-flex; align-items: center; gap: 24px;
+    padding: 14px 28px; border-radius: 14px;
+    background: rgba(0, 0, 0, 0.55); color: #fff;
+    font-family: "Noto Serif JP", serif; font-weight: 900;
+    text-shadow: 0 3px 8px rgba(0, 0, 0, 0.6);
+  }
+  #clock { font-size: 48px; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+  #text { font-size: 36px; }
+  #text:empty { display: none; }
+</style>
+</head>
+<body>
+<div class="box"><span id="clock"></span><span id="text"></span></div>
+<script>
+  const TEXT = "読書ライダー ライブ配信";
+  document.getElementById("text").textContent = TEXT;
+  const pad = n => String(n).padStart(2, "0");
+  function tick() {
+    const d = new Date();
+    document.getElementById("clock").textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+</script>
+</body>
+</html>
