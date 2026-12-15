@@ -44,7 +44,7 @@ vlog のサムネイルを頼まれたら、毎回この方法で作る。
 - 実行: `python3 thumbnail/live_mark.py thumbnail/<フォルダ名>` → `thumbnail.png`（上書き）
 - 見本: `thumbnail/live-2026-12/`（ユーザー確定版。1280×720 で、写真を少し拡大して人物と本を大きく見せている）
 - 日時などを入れるときは `config.json` に `"caption": "12日（土）20時から"` を足す → LIVE マークの右に半透明の黒い帯＋白い明朝体で入る（見本: `thumbnail/live-2026-12/`）。2 行にするときは `"1行目\n2行目"`
-- 文字を目立たせたいときは `"caption_style": "pop"` → 赤い札（白いふち）に、1 行目は白、2 行目は大きな黄色のポップ体（`thumbnail/fonts/MochiyPopOne-Regular.ttf`）。顔や髪にかからない幅にする（見本: `thumbnail/live-2026-12-collab/`）
+- 文字を目立たせたいときは `"caption_style": "pop"` → 赤い札（白いふち）に、1 行目は白、2 行目は大きな黄色のポップ体（`thumbnail/fonts/MochiyPopOne-Regular.ttf`）。顔や髪にかからない幅にする。ゲストの名札も同じポップな赤い札になり、`label` の最初の空白の前（「ゲスト」）が白・小さめ、後ろ（名前）が黄色・大きめ（見本: `thumbnail/live-2026-12-collab/`）
 - コラボ配信のときは相手の写真を `guest.jpg` として置き、`"guest": {"image": "guest.jpg", "circle": [中心x, 中心y, 半径], "label": "〇〇さん"}` を足す → 右下に白いふちの丸い写真と名前が入る。`"position": "bottom-left"` で左下（見本: `thumbnail/live-2026-12-collab/`）
 
 ## OBS の配信開始前・終了後の画面

@@ -137,7 +137,40 @@ def cover(img: Image.Image, w: int, h: int) -> Image.Image:
     return img.crop((l, t, l + w, t + h))
 
 
-def draw_guest(img: Image.Image, folder: Path, g: dict) -> Image.Image:
+def draw_guest_label_pop(out: Image.Image, label: str, cx: float, top: float, margin: int) -> Image.Image:
+    """ポップな名札：赤い札（白いふち）に「ゲスト」は白・小さめ、名前は黄色・大きめ（最初の空白で分ける）"""
+    s = out.width / 1080
+    k = s * SS
+    head, _, name = label.partition(" ")
+    if not name:
+        head, name = "", label
+    layer = Image.new("RGBA", (out.width * SS, out.height * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    parts = [(head, round(26 * k), "white"), (name, round(40 * k), YELLOW)] if head else [(name, round(40 * k), YELLOW)]
+    boxes = []
+    for text, size, color in parts:
+        font = ImageFont.truetype(str(POP_FONT), size)
+        st = round(size * 0.1)
+        l, t, r, b = d.textbbox((0, 0), text, font=font, stroke_width=st)
+        boxes.append((text, font, color, st, l, t, r - l, b - t))
+    gap = 12 * k
+    px, py = 18 * k, 12 * k
+    w = sum(bx[6] for bx in boxes) + gap * (len(boxes) - 1) + px * 2
+    h = max(bx[7] for bx in boxes) + py * 2
+    x0 = min(max(cx * SS - w / 2, margin * SS), out.width * SS - margin * SS - w)
+    y0 = top * SS
+    d.rounded_rectangle((x0 + 5 * k, y0 + 6 * k, x0 + w + 5 * k, y0 + h + 6 * k), radius=16 * k, fill=(0, 0, 0, 90))
+    d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=16 * k, fill=RED, outline="white", width=round(5 * k))
+    xx = x0 + px
+    base = y0 + h - py  # 文字の下をそろえる
+    for text, font, color, st, l, t, tw, th in boxes:
+        d.text((xx - l, base - th - t), text, font=font, fill=color, stroke_width=st, stroke_fill=(60, 20, 10))
+        xx += tw + gap
+    layer = layer.resize(out.size, Image.LANCZOS)
+    return Image.alpha_composite(out, layer)
+
+
+def draw_guest(img: Image.Image, folder: Path, g: dict, pop: bool = False) -> Image.Image:
     """コラボ相手の丸い写真（白いふち）と名前を右下（または左下）に入れる"""
     s = img.width / 1080
     cx, cy, r = g["circle"]
@@ -159,7 +192,9 @@ def draw_guest(img: Image.Image, folder: Path, g: dict) -> Image.Image:
     y = img.height - full - margin - label_h
     out = img.convert("RGBA")
     out.alpha_composite(disc, (x, y))
-    if g.get("label"):
+    if g.get("label") and pop:
+        out = draw_guest_label_pop(out, g["label"], x + full / 2, y + full - round(26 * s), margin)
+    elif g.get("label"):
         layer = Image.new("RGBA", out.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
         font = ImageFont.truetype(str(JP_FONT), round(36 * s))
@@ -191,7 +226,7 @@ def build(folder: Path) -> Path:
         pop = config.get("caption_style") == "pop"
         img = (draw_caption_pop if pop else draw_caption)(img, config["caption"])
     if config.get("guest"):
-        img = draw_guest(img, folder, config["guest"])
+        img = draw_guest(img, folder, config["guest"], pop=config.get("caption_style") == "pop")
     img.save(out, optimize=True)
     return out
 
