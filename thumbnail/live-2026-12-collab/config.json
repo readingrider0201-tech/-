@@ -1,5 +1,4 @@
 {
-  "brightness": 163,
   "size": [
     1280,
     720
@@ -12,6 +11,7 @@
       512,
       104
     ],
-    "label": "三本川さん"
+    "label": "ゲスト 三本川さん",
+    "position": "bottom-left"
   }
 }
