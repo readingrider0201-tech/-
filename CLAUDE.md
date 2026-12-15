@@ -52,3 +52,13 @@ vlog のサムネイルを頼まれたら、毎回この方法で作る。
 - `thumbnail/obs-screens/` に背景写真 `background.jpg` と `config.json`（`screens` に `start` / `end` ごとの `title` と `sub`）を置く
 - 実行: `python3 thumbnail/obs_screens.py thumbnail/obs-screens` → `start.png` / `end.png`（上書き）
 - コラボ配信のときは `thumbnail/obs-screens-collab/` のように別フォルダを作り、`config.json` に `"style": "pop"`（ポップ体。タイトルは白、サブは黄色）と `"guest": {"image": "guest.jpg", "circle": [中心x, 中心y, 半径], "label": "ゲスト 〇〇さん"}` を足す → 帯の左にゲストの丸い写真と名前が入る
+
+## コラボ配信のサムネイルと画面（毎回この形で作る）
+ユーザー確定版: `thumbnail/live-2026-12-collab/`（サムネ）と `thumbnail/obs-screens-collab/`（開始前・終了後）。新しいコラボのときは、この 2 つのフォルダをコピーして写真と文字だけ差し替える。
+- サムネ（`python3 thumbnail/live_mark.py thumbnail/<フォルダ名>`）
+  - メインは読書ライダーの写真（`photo.jpg`）。明るさは元のまま（`brightness` も `reference` も入れない）、`"size": [1280, 720]`
+  - 左上に LIVE マーク、その右に `"caption": "〇月〇日（〇）〇時から\nコラボ配信"` を `"caption_style": "pop"` で（赤い札、1 行目は白、「コラボ配信」は大きな黄色）
+  - ゲストは `guest.jpg`（プロフィール画面のスクショでも可。丸い写真の位置を `circle` に）を左下に丸く（`"position": "bottom-left"`）、名札は `"label": "ゲスト 〇〇さん"`（赤い札に白文字のポップ体）
+- 開始前・終了後（`python3 thumbnail/obs_screens.py thumbnail/<フォルダ名>`）
+  - 背景はサムネと同じ写真、`"style": "pop"`、ゲストの丸い写真と名前を左に、サブは「読書ライダー × 〇〇さん コラボ配信」
+- ゲストの写真をサムネに使ってよいか、本人に確認するようユーザーにひとこと伝える
