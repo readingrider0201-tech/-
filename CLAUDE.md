@@ -62,3 +62,4 @@ vlog のサムネイルを頼まれたら、毎回この方法で作る。
 - 開始前・終了後（`python3 thumbnail/obs_screens.py thumbnail/<フォルダ名>`）
   - 背景はサムネと同じ写真、`"style": "pop"`、ゲストの丸い写真と名前を左に、サブは「読書ライダー × 〇〇さん コラボ配信」
 - ゲストの写真をサムネに使ってよいか、本人に確認するようユーザーにひとこと伝える
+- コラボ中の背景（2 人を 16:9 のまま横に並べ、上にタイトル、下に名前）: `config.json` の `"layout": {"title": ..., "left": "読書ライダー", "right": "〇〇さん"}` → `python3 thumbnail/collab_layout.py thumbnail/<フォルダ名>` → `layout.png`。OBS では一番下に置き、映像は境界 960×540・Y=270（左 X=0 / 右 X=960）
