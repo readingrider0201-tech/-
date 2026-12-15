@@ -8,6 +8,7 @@
     config.json : {"brightness": 185}   # 仕上がりの平均の明るさ（0〜255）。省略すると明るさはそのまま
                   {"reference": "reference.jpg"}  # 見本写真と同じ明るさ・色味にする（brightness より優先）
                   {"caption": "12日（土）20時から"}  # LIVE マークの右に入れる文字（省略可。"\n" で 2 行）
+                  {"caption_style": "pop"}  # 文字をポップに（赤い札＋白と黄色の丸ゴシック）。省略すると黒い帯＋明朝体
                   {"size": [1280, 720]}  # 写真を拡大・切り抜きしてこの大きさにする（省略すると写真の大きさのまま）
                   {"guest": {"image": "guest.jpg", "circle": [157, 512, 104], "label": "三本川さん"}}
                       # コラボ相手の丸い写真を右下に入れる（"position": "bottom-left" で左下）。circle は元画像の中の丸（中心x, 中心y, 半径）
@@ -22,6 +23,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 RED = (228, 52, 39)
 JP_FONT = Path(__file__).resolve().parent / "fonts" / "NotoSerifJP-Black.ttf"
+POP_FONT = Path(__file__).resolve().parent / "fonts" / "MochiyPopOne-Regular.ttf"
+YELLOW = (255, 226, 40)
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SS = 4  # なめらかに描くための拡大倍率
 
@@ -93,6 +96,39 @@ def draw_caption(img: Image.Image, text: str) -> Image.Image:
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 
+def draw_caption_pop(img: Image.Image, text: str) -> Image.Image:
+    """ポップな文字：赤い角丸の札（白いふち）に、1 行目は白、2 行目は大きな黄色（黒いふち）"""
+    s = img.width / 1080
+    k = s * SS
+    lines = text.split("\n")
+    layer = Image.new("RGBA", (img.width * SS, img.height * SS), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    styles = [(round(33 * k), "white"), (round(56 * k), YELLOW)]
+    items = []
+    for i, line in enumerate(lines):
+        size, color = styles[min(i, 1)] if len(lines) > 1 else (round(46 * k), "white")
+        font = ImageFont.truetype(str(POP_FONT), size)
+        stroke = round(size * 0.1)
+        l, t, r, b = d.textbbox((0, 0), line, font=font, stroke_width=stroke)
+        items.append((line, font, color, stroke, l, t, r - l, b - t))
+    gap = 6 * k
+    pad_x, pad_y = 22 * k, 16 * k
+    w = max(it[6] for it in items) + pad_x * 2
+    h = sum(it[7] for it in items) + gap * (len(items) - 1) + pad_y * 2
+    x0, cy = 238 * k, 112 * k
+    y0 = cy - h / 2
+    # 影 → 白いふち → 赤い札
+    d.rounded_rectangle((x0 + 6 * k, y0 + 8 * k, x0 + w + 6 * k, y0 + h + 8 * k), radius=20 * k, fill=(0, 0, 0, 90))
+    d.rounded_rectangle((x0, y0, x0 + w, y0 + h), radius=20 * k, fill=RED, outline="white", width=round(6 * k))
+    y = y0 + pad_y
+    for line, font, color, stroke, l, t, tw, th in items:
+        x = x0 + (w - tw) / 2
+        d.text((x - l, y - t), line, font=font, fill=color, stroke_width=stroke, stroke_fill=(60, 20, 10))
+        y += th + gap
+    layer = layer.resize(img.size, Image.LANCZOS)
+    return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
 def cover(img: Image.Image, w: int, h: int) -> Image.Image:
     """中央基準で拡大・切り抜きして w x h を埋める"""
     sc = max(w / img.width, h / img.height)
@@ -152,7 +188,8 @@ def build(folder: Path) -> Path:
     out = folder / "thumbnail.png"
     img = draw_live_mark(img)
     if config.get("caption"):
-        img = draw_caption(img, config["caption"])
+        pop = config.get("caption_style") == "pop"
+        img = (draw_caption_pop if pop else draw_caption)(img, config["caption"])
     if config.get("guest"):
         img = draw_guest(img, folder, config["guest"])
     img.save(out, optimize=True)
