@@ -7,6 +7,10 @@
     {"background": "background.jpg",
      "screens": {"start": {"title": "まもなく配信開始", "sub": "読書ライダー ライブ配信"},
                  "end":   {"title": "ご視聴ありがとうございました", "sub": "..."}}}
+追加の設定（省略可）:
+    "style": "pop"  → ポップな書体（Mochiy Pop One）。タイトルは白、サブは黄色、どちらも黒っぽいふち
+    "guest": {"image": "guest.jpg", "circle": [中心x, 中心y, 半径], "label": "ゲスト 三本川さん"}
+             → コラボ相手の丸い写真（白いふち）を帯の左に入れ、文字はその右側の真ん中にそろえる
 出力: screens のキーごとに <キー>.png（例: start.png, end.png）。作り直すたびに上書きする
 デザイン: 背景写真をぼかして暗くし、真ん中に半透明の黒い帯＋白い明朝体（サムネと同じ雰囲気）
 """
@@ -19,6 +23,9 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 W, H = 1920, 1080
 HERE = Path(__file__).resolve().parent
 FONT = HERE / "fonts" / "NotoSerifJP-Black.ttf"
+POP_FONT = HERE / "fonts" / "MochiyPopOne-Regular.ttf"
+YELLOW = (255, 226, 40)
+STROKE = (60, 20, 10)
 
 
 def cover(img, w, h):
@@ -28,25 +35,40 @@ def cover(img, w, h):
     return img.crop((l, t, l + w, t + h))
 
 
-def fit_font(draw, text, max_size, max_w):
+def fit_font(draw, text, max_size, max_w, font_path=FONT, stroke_ratio=0.0):
     size = max_size
     while size > 20:
-        font = ImageFont.truetype(str(FONT), size)
-        l, _, r, _ = draw.textbbox((0, 0), text, font=font)
+        font = ImageFont.truetype(str(font_path), size)
+        l, _, r, _ = draw.textbbox((0, 0), text, font=font, stroke_width=round(size * stroke_ratio))
         if r - l <= max_w:
             return font
         size -= 2
-    return ImageFont.truetype(str(FONT), size)
+    return ImageFont.truetype(str(font_path), size)
 
 
-def centered_text(canvas, text, font, cy):
+def centered_text(canvas, text, font, cy, cx=W // 2, fill="white", stroke=0):
     draw = ImageDraw.Draw(canvas)
-    l, t, r, b = draw.textbbox((0, 0), text, font=font)
-    x, y = (W - (r - l)) // 2 - l, cy - (b - t) // 2 - t
+    l, t, r, b = draw.textbbox((0, 0), text, font=font, stroke_width=stroke)
+    x, y = cx - (r - l) // 2 - l, cy - (b - t) // 2 - t
     shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).text((x + 4, y + 5), text, font=font, fill=(0, 0, 0, 200))
+    ImageDraw.Draw(shadow).text((x + 4, y + 5), text, font=font, fill=(0, 0, 0, 200), stroke_width=stroke, stroke_fill=(0, 0, 0, 200))
     canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(6)))
-    ImageDraw.Draw(canvas).text((x, y), text, font=font, fill="white")
+    ImageDraw.Draw(canvas).text((x, y), text, font=font, fill=fill, stroke_width=stroke, stroke_fill=STROKE)
+
+
+def guest_disc(folder: Path, g: dict, d_px: int, ring: int) -> Image.Image:
+    """丸く切り抜いた写真に白いふちをつける"""
+    ss = 4
+    cx, cy, r = g["circle"]
+    src = Image.open(folder / g["image"]).convert("RGB").crop((cx - r, cy - r, cx + r, cy + r))
+    face = src.resize((d_px * ss, d_px * ss), Image.LANCZOS)
+    mask = Image.new("L", face.size, 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, face.width - 1, face.height - 1), fill=255)
+    full = d_px + ring * 2
+    disc = Image.new("RGBA", (full * ss, full * ss), (0, 0, 0, 0))
+    ImageDraw.Draw(disc).ellipse((0, 0, full * ss - 1, full * ss - 1), fill="white")
+    disc.paste(face, (ring * ss, ring * ss), mask)
+    return disc.resize((full, full), Image.LANCZOS)
 
 
 def build(folder: Path):
@@ -64,9 +86,27 @@ def build(folder: Path):
         ImageDraw.Draw(band).rectangle((0, top, W, top + band_h), fill=(0, 0, 0, 150))
         canvas.alpha_composite(band)
         draw = ImageDraw.Draw(canvas)
-        centered_text(canvas, s["title"], fit_font(draw, s["title"], 150, 1720), top + 145)
+        pop = config.get("style") == "pop"
+        font_path = POP_FONT if pop else FONT
+        ratio = 0.08 if pop else 0.0
+        cx, max_w = W // 2, 1720
+        g = config.get("guest")
+        if g:
+            disc = guest_disc(folder, g, 330, 12)
+            dx, dy = 110, (H - disc.height) // 2 - (30 if g.get("label") else 0)
+            canvas.alpha_composite(disc, (dx, dy))
+            if g.get("label"):
+                lf = fit_font(draw, g["label"], 46, disc.width + 80, font_path, ratio)
+                centered_text(canvas, g["label"], lf, dy + disc.height + 40, cx=dx + disc.width // 2,
+                              stroke=round(lf.size * ratio))
+            left = dx + disc.width + 60
+            cx, max_w = (left + W - 60) // 2, W - 60 - left - 40
+        tf = fit_font(draw, s["title"], 150, max_w, font_path, ratio)
+        centered_text(canvas, s["title"], tf, top + 145, cx=cx, stroke=round(tf.size * ratio))
         if s.get("sub"):
-            centered_text(canvas, s["sub"], fit_font(draw, s["sub"], 60, 1500), top + 280)
+            sf = fit_font(draw, s["sub"], 60, max_w - 220, font_path, ratio)
+            centered_text(canvas, s["sub"], sf, top + 280, cx=cx, fill=YELLOW if pop else "white",
+                          stroke=round(sf.size * ratio))
         out = folder / f"{key}.png"
         canvas.convert("RGB").save(out)
         outs.append(out)

@@ -51,3 +51,4 @@ vlog のサムネイルを頼まれたら、毎回この方法で作る。
 - 背景写真をぼかして暗くし、真ん中に半透明の黒い帯＋白い明朝体（大きいタイトル＋小さい一言）。1920×1080
 - `thumbnail/obs-screens/` に背景写真 `background.jpg` と `config.json`（`screens` に `start` / `end` ごとの `title` と `sub`）を置く
 - 実行: `python3 thumbnail/obs_screens.py thumbnail/obs-screens` → `start.png` / `end.png`（上書き）
+- コラボ配信のときは `thumbnail/obs-screens-collab/` のように別フォルダを作り、`config.json` に `"style": "pop"`（ポップ体。タイトルは白、サブは黄色）と `"guest": {"image": "guest.jpg", "circle": [中心x, 中心y, 半径], "label": "ゲスト 〇〇さん"}` を足す → 帯の左にゲストの丸い写真と名前が入る

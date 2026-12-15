@@ -1,0 +1,9 @@
+{
+  "background": "background.jpg",
+  "style": "pop",
+  "guest": {"image": "guest.jpg", "circle": [157, 512, 104], "label": "ゲスト 三本川さん"},
+  "screens": {
+    "start": {"title": "まもなく配信開始", "sub": "読書ライダー × 三本川さん コラボ配信"},
+    "end": {"title": "ご視聴ありがとうございました", "sub": "チャンネル登録・高評価 よろしくお願いします"}
+  }
+}
