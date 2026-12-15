@@ -7,7 +7,10 @@
     photo.jpg（png/webp も可）: 元の写真
     config.json : {"brightness": 185}   # 仕上がりの平均の明るさ（0〜255）。省略すると明るさはそのまま
                   {"reference": "reference.jpg"}  # 見本写真と同じ明るさ・色味にする（brightness より優先）
-                  {"caption": "12日（土）20時から"}  # LIVE マークの右に入れる文字（省略可）
+                  {"caption": "12日（土）20時から"}  # LIVE マークの右に入れる文字（省略可。"\n" で 2 行）
+                  {"size": [1280, 720]}  # 写真を拡大・切り抜きしてこの大きさにする（省略すると写真の大きさのまま）
+                  {"guest": {"image": "guest.jpg", "circle": [157, 512, 104], "label": "三本川さん"}}
+                      # コラボ相手の丸い写真を右下に入れる。circle は元画像の中の丸（中心x, 中心y, 半径）
 出力: フォルダ内の thumbnail.png（作り直すたびに上書きする）
 """
 import json
@@ -79,14 +82,58 @@ def draw_caption(img: Image.Image, text: str) -> Image.Image:
     layer = Image.new("RGBA", (img.width * SS, img.height * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     font = ImageFont.truetype(str(JP_FONT), round(40 * k))
-    l, t, r, b = d.textbbox((0, 0), text, font=font)
+    spacing = 10 * k
+    l, t, r, b = d.multiline_textbbox((0, 0), text, font=font, spacing=spacing)
     pad_x, pad_y = 18 * k, 13 * k
     x0, cy = 232 * k, 107 * k
     box = (x0, cy - (b - t) / 2 - pad_y, x0 + (r - l) + pad_x * 2, cy + (b - t) / 2 + pad_y)
     d.rounded_rectangle(box, radius=12 * k, fill=(0, 0, 0, 165))
-    d.text((x0 + pad_x - l, cy - (t + b) / 2), text, font=font, fill="white")
+    d.multiline_text((x0 + pad_x - l, cy - (t + b) / 2), text, font=font, fill="white", spacing=spacing)
     layer = layer.resize(img.size, Image.LANCZOS)
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
+
+
+def cover(img: Image.Image, w: int, h: int) -> Image.Image:
+    """中央基準で拡大・切り抜きして w x h を埋める"""
+    sc = max(w / img.width, h / img.height)
+    img = img.resize((round(img.width * sc), round(img.height * sc)), Image.LANCZOS)
+    l, t = (img.width - w) // 2, (img.height - h) // 2
+    return img.crop((l, t, l + w, t + h))
+
+
+def draw_guest(img: Image.Image, folder: Path, g: dict) -> Image.Image:
+    """コラボ相手の丸い写真（白いふち）と名前を右下に入れる"""
+    s = img.width / 1080
+    cx, cy, r = g["circle"]
+    src = Image.open(folder / g["image"]).convert("RGB").crop((cx - r, cy - r, cx + r, cy + r))
+    d_px = round(185 * s)
+    ring = round(7 * s)
+    face = src.resize((d_px * SS, d_px * SS), Image.LANCZOS)
+    mask = Image.new("L", face.size, 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, face.width - 1, face.height - 1), fill=255)
+    full = d_px + ring * 2
+    disc = Image.new("RGBA", (full * SS, full * SS), (0, 0, 0, 0))
+    ImageDraw.Draw(disc).ellipse((0, 0, full * SS - 1, full * SS - 1), fill="white")
+    disc.paste(face, (ring * SS, ring * SS), mask)
+    disc = disc.resize((full, full), Image.LANCZOS)
+    margin = round(20 * s)
+    label_h = round(40 * s) if g.get("label") else 0
+    x, y = img.width - full - margin, img.height - full - margin - label_h
+    out = img.convert("RGBA")
+    out.alpha_composite(disc, (x, y))
+    if g.get("label"):
+        layer = Image.new("RGBA", out.size, (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        font = ImageFont.truetype(str(JP_FONT), round(36 * s))
+        l, t, r_, b = d.textbbox((0, 0), g["label"], font=font)
+        tw, th = r_ - l, b - t
+        px, py = round(16 * s), round(8 * s)
+        bx = x + full / 2 - tw / 2 - px
+        by = y + full - round(26 * s)
+        d.rounded_rectangle((bx, by, bx + tw + px * 2, by + th + py * 2), radius=round(10 * s), fill=(0, 0, 0, 175))
+        d.text((bx + px - l, by + py - t), g["label"], font=font, fill="white")
+        out.alpha_composite(layer)
+    return out.convert("RGB")
 
 
 def build(folder: Path) -> Path:
@@ -97,10 +144,14 @@ def build(folder: Path) -> Path:
         img = match_colors(img, Image.open(folder / config["reference"]))
     elif "brightness" in config:
         img = match_brightness(img, config["brightness"])
+    if config.get("size"):
+        img = cover(img, *config["size"])
     out = folder / "thumbnail.png"
     img = draw_live_mark(img)
     if config.get("caption"):
         img = draw_caption(img, config["caption"])
+    if config.get("guest"):
+        img = draw_guest(img, folder, config["guest"])
     img.save(out, optimize=True)
     return out
 
