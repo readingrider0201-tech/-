@@ -138,7 +138,7 @@ def cover(img: Image.Image, w: int, h: int) -> Image.Image:
 
 
 def draw_guest_label_pop(out: Image.Image, label: str, cx: float, top: float, margin: int) -> Image.Image:
-    """ポップな名札：赤い札（白いふち）に「ゲスト」は白・小さめ、名前は黄色・大きめ（最初の空白で分ける）"""
+    """ポップな名札：赤い札（白いふち）に「ゲスト」は白・小さめ、名前は白・大きめ（最初の空白で分ける）"""
     s = out.width / 1080
     k = s * SS
     head, _, name = label.partition(" ")
@@ -146,7 +146,7 @@ def draw_guest_label_pop(out: Image.Image, label: str, cx: float, top: float, ma
         head, name = "", label
     layer = Image.new("RGBA", (out.width * SS, out.height * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    parts = [(head, round(26 * k), "white"), (name, round(40 * k), YELLOW)] if head else [(name, round(40 * k), YELLOW)]
+    parts = [(head, round(26 * k), "white"), (name, round(40 * k), "white")] if head else [(name, round(40 * k), "white")]
     boxes = []
     for text, size, color in parts:
         font = ImageFont.truetype(str(POP_FONT), size)
