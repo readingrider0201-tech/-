@@ -8,6 +8,7 @@
 config.json の例:
     {"title": "旅と暮らしの本屋 アンダンテ",
      "crops": {"2": [0.12, 0.27, 0.853, 1.0]}}
+    2 行にするときは title を "1行目\n2行目" にする
     crops は写真ごとの切り抜き範囲（元画像に対する割合: 左, 上, 右, 下）。指定なしは中央基準
     0〜1 の外を指定すると写真を縮めて入れ、はみ出した部分は写真の上端の色で埋める
 出力: フォルダ内の thumbnail.png（1280x720）。作り直すたびに上書きする
@@ -81,35 +82,46 @@ def build(folder: Path) -> Path:
         tile = ImageEnhance.Contrast(tile).enhance(1.05)
         canvas.paste(tile, (x, y))
 
-    # 文字サイズを横幅に収まるよう自動調整
+    # 文字サイズを横幅に収まるよう自動調整（title に \n を入れると複数行）
+    lines = title.split("\n")
     size = MAX_FONT
     while True:
         font = ImageFont.truetype(str(FONT), size)
-        l, t, r, b = font.getbbox(title)
-        if r - l <= MAX_TEXT_W or size <= 40:
+        boxes = [font.getbbox(line) for line in lines]
+        widest = max(r - l for l, _, r, _ in boxes)
+        if widest <= MAX_TEXT_W or size <= 40:
             break
         size -= 2
-    tw, th = r - l, b - t
+    line_h = max(b - t for _, t, _, b in boxes)
+    gap = round(line_h * 0.3)
+    th = line_h * len(lines) + gap * (len(lines) - 1)
 
     # 半透明の黒い帯（文字幅＋余白）
     pad_x, pad_y = 30, 34
-    bw, bh = tw + pad_x * 2, th + pad_y * 2
+    bw, bh = widest + pad_x * 2, th + pad_y * 2
     bx, by = (W - bw) // 2, (H - bh) // 2
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     ImageDraw.Draw(overlay).rectangle((bx, by, bx + bw, by + bh), fill=(0, 0, 0, 150))
     canvas = Image.alpha_composite(canvas.convert("RGBA"), overlay)
 
-    tx, ty = (W - tw) // 2 - l, (H - th) // 2 - t
+    positions = []
+    y = (H - th) // 2
+    for line, (l, t, r, b) in zip(lines, boxes):
+        positions.append((line, (W - (r - l)) // 2 - l, y + (line_h - (b - t)) // 2 - t))
+        y += line_h + gap
 
     # ぼかした影で文字を浮かせる
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).text((tx + 5, ty + 6), title, font=font, fill=(0, 0, 0, 230))
+    sd = ImageDraw.Draw(shadow)
+    for line, tx, ty in positions:
+        sd.text((tx + 5, ty + 6), line, font=font, fill=(0, 0, 0, 230))
     shadow = shadow.filter(ImageFilter.GaussianBlur(6))
     canvas = Image.alpha_composite(canvas, shadow)
 
     d = ImageDraw.Draw(canvas)
-    d.text((tx, ty), title, font=font, fill="white",
-           stroke_width=2, stroke_fill=(30, 30, 30))
+    for line, tx, ty in positions:
+        d.text((tx, ty), line, font=font, fill="white",
+               stroke_width=2, stroke_fill=(30, 30, 30))
 
     out = folder / "thumbnail.png"
     canvas.convert("RGB").save(out, optimize=True)

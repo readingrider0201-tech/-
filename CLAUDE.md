@@ -9,6 +9,7 @@ vlog のサムネイルを頼まれたら、毎回この方法で作る。
 - 動画ごとに `thumbnail/<店名や場所の英字名>/` フォルダを作り、次を置く
   - 素材写真 4 枚: `1`〜`4`（拡張子はそのまま）。1 = 左上 / 2 = 右上 / 3 = 左下 / 4 = 右下
   - `config.json`: `title`（真ん中の文字）と、必要なら `crops`（写真ごとの切り抜き範囲）
+  - タイトルが長くて文字が小さくなるときは `title` を `"1行目\n2行目"` にして 2 行にできる（見本: `thumbnail/yomareru-bunsho/`）
 - 実行: `python3 thumbnail/make_thumbnail.py thumbnail/<フォルダ名>` → 同じフォルダに `thumbnail.png`（1280×720）
 - 見本: `thumbnail/andante/`（旅と暮らしの本屋 アンダンテ）
 
